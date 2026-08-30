@@ -1,0 +1,21 @@
+# Dependency directories
+node_modules/
+
+# IDE / Codeatlas metadata
+.codeatlas/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local env files
+.env
+.env.local
+
+# Build output
+dist/
+build/

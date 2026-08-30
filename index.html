@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pulse - macOS Music Experience v2.0</title>
+  <meta name="description" content="Pulse 2.0 - Premium macOS web music application with expandable floating player, context menus, tooltips, drag & drop queue, and ambient audio visualizer.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Hidden Audio Engine -->
+  <audio id="audio-engine" preload="metadata" crossorigin="anonymous"></audio>
+
+  <!-- Ambient Dynamic Artwork Blur Background -->
+  <div class="ambient-hero-bg" id="ambient-bg"></div>
+
+  <!-- Main macOS App Window Shell -->
+  <div class="app-shell" id="app-shell">
+    
+    <!-- Slim macOS Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-emblem">
+            <svg viewBox="0 0 24 24" class="icon-brand" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18V5l12-2v13" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="6" cy="18" r="3" fill="currentColor"/>
+              <circle cx="18" cy="16" r="3" fill="currentColor"/>
+            </svg>
+          </div>
+          <span class="brand-title">Pulse</span>
+          <span class="brand-version">2.0</span>
+        </div>
+        <button class="btn-icon mobile-only" id="btn-close-sidebar" aria-label="Close menu" data-tooltip="Close Menu">
+          <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <button class="nav-item active" data-filter="all" id="nav-home">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"></polygon>
+            </svg>
+            <span>Listen Now</span>
+          </button>
+
+          <button class="nav-item" data-filter="recent" id="nav-recent">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>Recently Played</span>
+          </button>
+
+          <button class="nav-item" data-filter="favorites" id="nav-favorites">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+            <span>Favorites</span>
+            <span class="nav-count-pill" id="badge-favorites">0</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-title">Library</span>
+          
+          <button class="nav-item" data-filter="playlist" id="nav-playlist">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+            <span>All Songs</span>
+            <span class="nav-count-pill" id="badge-total">0</span>
+          </button>
+
+          <button class="nav-item" data-filter="uploaded" id="nav-uploaded">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Uploaded Music</span>
+            <span class="nav-count-pill" id="badge-uploaded">0</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Sidebar Upload Action -->
+      <div class="sidebar-footer">
+        <button class="btn-sidebar-upload" id="btn-sidebar-upload" data-tooltip="Import local audio files">
+          <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add Songs</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Sidebar Backdrop for Mobile -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Main Viewport Area -->
+    <main class="main-viewport">
+      <!-- Top Translucent macOS Header Bar -->
+      <header class="app-header">
+        <div class="header-left">
+          <button class="btn-icon mobile-only" id="btn-toggle-sidebar" aria-label="Open menu" data-tooltip="Open Navigation">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <!-- Categorized Search Container -->
+          <div class="search-container" id="search-container">
+            <div class="search-field">
+              <svg viewBox="0 0 24 24" class="search-field-icon" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="search-input" placeholder="Search Songs, Artists, Albums..." aria-label="Search music">
+              <button class="search-clear" id="search-clear" aria-label="Clear search" hidden>
+                <svg viewBox="0 0 24 24" class="icon-sm" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Categorized Search Dropdown Results Panel -->
+            <div class="search-results-overlay" id="search-results-panel" hidden>
+              <!-- Populated dynamically with categorized sections -->
+            </div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Add Songs Header Button -->
+          <button class="btn btn-subtle" id="btn-header-upload" data-tooltip="Upload local MP3 audio files">
+            <svg viewBox="0 0 24 24" class="icon-sm" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span class="desktop-only">Add Songs</span>
+          </button>
+          <input type="file" id="audio-file-input" accept="audio/*" multiple hidden>
+
+          <!-- Quick Theme Switcher Button -->
+          <button class="btn-icon" id="btn-theme-toggle" aria-label="Toggle Theme" data-tooltip="Switch Theme (Light/Dark)">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8" id="theme-icon">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+            </svg>
+          </button>
+
+          <!-- Settings Control -->
+          <button class="btn-icon" id="btn-settings" aria-label="Settings" data-tooltip="App Settings & Shortcuts">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Content Space -->
+      <div class="scroll-space">
+
+        <!-- Now Playing Hero Area (Cinematic & Artwork Centric) -->
+        <section class="now-playing-hero" id="hero-player">
+          <div class="hero-artwork-frame">
+            <div class="artwork-shadow"></div>
+            <img id="hero-artwork" src="" alt="Album Artwork" class="hero-artwork-img">
+            <!-- Spectrum Visualizer -->
+            <canvas id="audio-visualizer-canvas" class="hero-visualizer-canvas"></canvas>
+          </div>
+
+          <div class="hero-meta-block">
+            <div class="hero-header-label">NOW PLAYING</div>
+            <div class="hero-title-row">
+              <h1 class="hero-song-title" id="hero-title">Select a Song</h1>
+              <button class="btn-icon btn-fav-hero" id="hero-fav-btn" aria-label="Favorite song" data-tooltip="Favorite Track">
+                <svg viewBox="0 0 24 24" class="icon-fav" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+            </div>
+            <p class="hero-artist-name" id="hero-artist">Pulse Music</p>
+            <p class="hero-album-name" id="hero-album">Ready for playback</p>
+
+            <div class="hero-quick-actions">
+              <button class="btn btn-apple-play" id="hero-play-btn" aria-label="Play or Pause" data-tooltip="Toggle Play/Pause">
+                <svg viewBox="0 0 24 24" class="icon-play-hero" fill="currentColor" id="hero-play-icon">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span id="hero-play-text">Play</span>
+              </button>
+
+              <button class="btn btn-subtle btn-hero-expand" id="btn-hero-expand" data-tooltip="Expand Player Panel">
+                <svg viewBox="0 0 24 24" class="icon-sm" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <polyline points="9 21 3 21 3 15"></polyline>
+                  <line x1="21" y1="3" x2="14" y2="10"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+                <span>Full Player</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Up Next / Queue Section (Drag & Drop Supported) -->
+        <section class="up-next-section">
+          <div class="section-title-bar">
+            <div>
+              <h2 id="queue-heading">Up Next</h2>
+              <span class="section-subtitle" id="queue-count">6 songs • Drag rows to reorder</span>
+            </div>
+
+            <div class="section-actions">
+              <button class="btn btn-subtle btn-sm" id="btn-shuffle-play" data-tooltip="Shuffle All Tracks">
+                <svg viewBox="0 0 24 24" class="icon-sm" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <polyline points="16 3 21 3 21 8"></polyline>
+                  <line x1="4" y1="20" x2="21" y2="3"></line>
+                  <polyline points="21 16 21 21 16 21"></polyline>
+                  <line x1="15" y1="15" x2="21" y2="21"></line>
+                  <line x1="4" y1="4" x2="9" y2="9"></line>
+                </svg>
+                <span>Shuffle</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Drag and Drop Target Dropzone -->
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone-inner">
+              <svg viewBox="0 0 24 24" class="icon-lg" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <p>Drag and drop audio files here to add to your library</p>
+            </div>
+          </div>
+
+          <!-- Track Queue Table -->
+          <div class="queue-table">
+            <div class="queue-table-header">
+              <span class="col-num">#</span>
+              <span class="col-title">Title</span>
+              <span class="col-album desktop-only">Album</span>
+              <span class="col-duration">Time</span>
+              <span class="col-actions"></span>
+            </div>
+
+            <div class="queue-list" id="track-list">
+              <!-- Dynamically populated track rows with HTML5 Drag & Drop -->
+            </div>
+
+            <!-- Empty State Display -->
+            <div class="empty-state" id="empty-state" hidden>
+              <div class="empty-icon-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M9 18V5l12-2v13"></path>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+              </div>
+              <h3>No songs found</h3>
+              <p id="empty-state-msg">Import local audio files or adjust your search query.</p>
+              <button class="btn btn-apple-play" id="btn-empty-upload">Add Songs</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Refined Floating macOS Dock Player Bar -->
+    <footer class="player-bar" id="player-bar">
+      <!-- Scrubber Line at Dock Top -->
+      <div class="scrubber-bar-container" id="progress-bar-container">
+        <span class="time-readout" id="current-time">0:00</span>
+        <div class="scrubber-wrapper">
+          <input type="range" class="seek-slider" id="seek-slider" min="0" max="100" value="0" step="0.1" aria-label="Seek track position">
+          <div class="scrubber-fill" id="seek-fill"></div>
+        </div>
+        <span class="time-readout" id="total-duration">0:00</span>
+      </div>
+
+      <div class="player-bar-inner">
+        <!-- Track Thumbnail & Metadata (Left) -->
+        <div class="player-meta-group" id="dock-meta-click-area">
+          <img id="dock-artwork" src="" alt="Thumbnail" class="dock-artwork-img">
+          <div class="dock-meta-text">
+            <h4 class="dock-song-title" id="dock-title">No track selected</h4>
+            <p class="dock-artist-name" id="dock-artist">Select a song to play</p>
+          </div>
+          <button class="btn-icon btn-fav-dock" id="dock-fav-btn" aria-label="Favorite track" data-tooltip="Favorite Track">
+            <svg viewBox="0 0 24 24" class="icon-fav" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Central Playback Controls -->
+        <div class="player-controls-group">
+          <button class="btn-icon ctrl-btn" id="btn-shuffle" aria-label="Shuffle" data-tooltip="Shuffle (S)">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+
+          <button class="btn-icon ctrl-btn" id="btn-prev" aria-label="Previous" data-tooltip="Previous Track">
+            <svg viewBox="0 0 24 24" class="icon-fill" fill="currentColor">
+              <polygon points="19 20 9 12 19 4 19 20"></polygon>
+              <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"></line>
+            </svg>
+          </button>
+
+          <button class="btn-play-apple" id="btn-play-pause" aria-label="Play or Pause" data-tooltip="Play/Pause (Space)">
+            <svg viewBox="0 0 24 24" class="icon-play-dock" fill="currentColor" id="dock-play-icon">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </button>
+
+          <button class="btn-icon ctrl-btn" id="btn-next" aria-label="Next" data-tooltip="Next Track">
+            <svg viewBox="0 0 24 24" class="icon-fill" fill="currentColor">
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"></line>
+            </svg>
+          </button>
+
+          <button class="btn-icon ctrl-btn" id="btn-repeat" aria-label="Repeat" data-tooltip="Repeat Mode (R)">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span class="repeat-badge" id="repeat-badge">1</span>
+          </button>
+        </div>
+
+        <!-- Volume & Expand Controls (Right) -->
+        <div class="player-aux-group">
+          <div class="volume-control">
+            <button class="btn-icon btn-sm" id="btn-mute" aria-label="Mute" data-tooltip="Mute/Unmute (M)">
+              <svg viewBox="0 0 24 24" class="icon-sm" id="volume-icon" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+            </button>
+            <div class="volume-slider-wrapper">
+              <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+              <div class="volume-fill" id="volume-fill"></div>
+            </div>
+          </div>
+
+          <button class="btn-icon" id="btn-toggle-expand" aria-label="Expand player panel" data-tooltip="Expand/Collapse Full Player">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </button>
+
+          <button class="btn-icon mobile-only" id="btn-expand-mobile" aria-label="Expand mobile player">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Expandable Full-View Player Overlay -->
+    <div class="player-expanded-overlay" id="expanded-player-view" hidden>
+      <div class="expanded-header">
+        <button class="btn-icon" id="btn-close-expanded" data-tooltip="Minimize Player">
+          <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <span class="expanded-subtitle">PULSE MUSIC PLAYER 2.0</span>
+        <button class="btn-icon btn-fav-expanded" id="expanded-fav-btn" data-tooltip="Favorite Track">
+          <svg viewBox="0 0 24 24" class="icon-fav" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="expanded-body">
+        <div class="expanded-artwork-container">
+          <img id="expanded-artwork" src="" alt="Album Artwork">
+        </div>
+
+        <div class="expanded-meta">
+          <h2 id="expanded-title">Song Title</h2>
+          <p id="expanded-artist">Artist & Album</p>
+        </div>
+
+        <div class="expanded-scrubber-block">
+          <div class="scrubber-wrapper">
+            <input type="range" class="seek-slider" id="expanded-seek-slider" min="0" max="100" value="0" step="0.1">
+            <div class="scrubber-fill" id="expanded-seek-fill"></div>
+          </div>
+          <div class="expanded-time-row">
+            <span id="expanded-current-time">0:00</span>
+            <span id="expanded-total-duration">0:00</span>
+          </div>
+        </div>
+
+        <div class="expanded-controls-row">
+          <button class="btn-icon ctrl-btn" id="expanded-btn-shuffle" data-tooltip="Shuffle">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+
+          <button class="btn-icon ctrl-btn" id="expanded-btn-prev" data-tooltip="Previous">
+            <svg viewBox="0 0 24 24" class="icon-fill" fill="currentColor">
+              <polygon points="19 20 9 12 19 4 19 20"></polygon>
+              <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"></line>
+            </svg>
+          </button>
+
+          <button class="btn-play-apple-lg" id="expanded-btn-play" data-tooltip="Play/Pause">
+            <svg viewBox="0 0 24 24" class="icon-play-dock" fill="currentColor" id="expanded-play-icon">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </button>
+
+          <button class="btn-icon ctrl-btn" id="expanded-btn-next" data-tooltip="Next">
+            <svg viewBox="0 0 24 24" class="icon-fill" fill="currentColor">
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"></line>
+            </svg>
+          </button>
+
+          <button class="btn-icon ctrl-btn" id="expanded-btn-repeat" data-tooltip="Repeat">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span class="repeat-badge" id="expanded-repeat-badge">1</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Native iOS Bottom Navigation Bar (Mobile Only) -->
+    <nav class="mobile-bottom-nav mobile-only">
+      <button class="mobile-nav-tab active" id="mobile-tab-home">
+        <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"></polygon>
+        </svg>
+        <span>Listen Now</span>
+      </button>
+
+      <button class="mobile-nav-tab" id="mobile-tab-library">
+        <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <span>Library</span>
+      </button>
+
+      <button class="mobile-nav-tab" id="mobile-tab-search">
+        <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span>Search</span>
+      </button>
+    </nav>
+
+    <!-- iOS Mobile Player Overlay Sheet -->
+    <div class="mobile-player-overlay" id="mobile-player-overlay">
+      <div class="mobile-sheet-grabber"></div>
+
+      <div class="mobile-overlay-header">
+        <button class="btn-icon" id="btn-collapse-mobile" aria-label="Minimize player">
+          <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <span class="mobile-overlay-subtitle">NOW PLAYING</span>
+        <button class="btn-icon btn-fav-mobile" id="mobile-fav-btn" aria-label="Favorite">
+          <svg viewBox="0 0 24 24" class="icon-fav" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="mobile-artwork-frame">
+        <img id="mobile-artwork" src="" alt="Artwork">
+      </div>
+
+      <div class="mobile-meta">
+        <h2 id="mobile-title">Song Title</h2>
+        <p id="mobile-artist">Artist & Album</p>
+      </div>
+
+      <div class="mobile-progress-block">
+        <div class="scrubber-wrapper">
+          <input type="range" class="seek-slider" id="mobile-seek-slider" min="0" max="100" value="0" step="0.1" aria-label="Seek position">
+          <div class="scrubber-fill" id="mobile-seek-fill"></div>
+        </div>
+        <div class="mobile-time-row">
+          <span id="mobile-current-time">0:00</span>
+          <span id="mobile-total-duration">0:00</span>
+        </div>
+      </div>
+
+      <div class="mobile-controls-row">
+        <button class="btn-icon ctrl-btn" id="mobile-btn-shuffle" aria-label="Shuffle">
+          <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
+          </svg>
+        </button>
+
+        <button class="btn-icon ctrl-btn" id="mobile-btn-prev" aria-label="Previous">
+          <svg viewBox="0 0 24 24" class="icon-fill" fill="currentColor">
+            <polygon points="19 20 9 12 19 4 19 20"></polygon>
+            <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"></line>
+          </svg>
+        </button>
+
+        <button class="btn-play-apple-lg" id="mobile-btn-play" aria-label="Play/Pause">
+          <svg viewBox="0 0 24 24" class="icon-play-dock" fill="currentColor" id="mobile-play-icon">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+        </button>
+
+        <button class="btn-icon ctrl-btn" id="mobile-btn-next" aria-label="Next">
+          <svg viewBox="0 0 24 24" class="icon-fill" fill="currentColor">
+            <polygon points="5 4 15 12 5 20 5 4"></polygon>
+            <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"></line>
+          </svg>
+        </button>
+
+        <button class="btn-icon ctrl-btn" id="mobile-btn-repeat" aria-label="Repeat">
+          <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+          <span class="repeat-badge" id="mobile-repeat-badge">1</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Apple-Style Translucent Settings & Info Sheet Modal -->
+    <div class="modal-overlay" id="info-modal" hidden>
+      <div class="modal-sheet">
+        <div class="modal-sheet-header">
+          <h3>Pulse Settings</h3>
+          <button class="btn-icon" id="btn-close-modal" aria-label="Close modal">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-sheet-body">
+          <div class="setting-group">
+            <label class="setting-label">Appearance</label>
+            <div class="theme-selector">
+              <button class="theme-option" data-theme-val="light" id="theme-btn-light">
+                <svg viewBox="0 0 24 24" class="icon-sm" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="5"></circle>
+                  <line x1="12" y1="1" x2="12" y2="3"></line>
+                  <line x1="12" y1="21" x2="12" y2="23"></line>
+                </svg>
+                <span>Light</span>
+              </button>
+              <button class="theme-option" data-theme-val="dark" id="theme-btn-dark">
+                <svg viewBox="0 0 24 24" class="icon-sm" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span>Dark</span>
+              </button>
+              <button class="theme-option" data-theme-val="system" id="theme-btn-system">
+                <svg viewBox="0 0 24 24" class="icon-sm" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                  <line x1="8" y1="21" x2="16" y2="21"></line>
+                  <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+                <span>Auto</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Keyboard Shortcuts</label>
+            <ul class="shortcuts-grid">
+              <li><span>Play / Pause</span> <kbd>Space</kbd></li>
+              <li><span>Seek ±5s</span> <kbd>←</kbd> <kbd>→</kbd></li>
+              <li><span>Volume ±5%</span> <kbd>↑</kbd> <kbd>↓</kbd></li>
+              <li><span>Toggle Mute</span> <kbd>M</kbd></li>
+              <li><span>Favorite Track</span> <kbd>F</kbd></li>
+              <li><span>Shuffle</span> <kbd>S</kbd></li>
+              <li><span>Repeat</span> <kbd>R</kbd></li>
+            </ul>
+          </div>
+
+          <div class="setting-group about-group">
+            <p><strong>Pulse Music Player</strong> • Version 2.0</p>
+            <p class="subtle-text">Native macOS desktop media application with interactive tooltips, contextual menus & HTML5 drag-and-drop queue.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- macOS Glass Context Menu Container -->
+    <div class="mac-context-menu" id="mac-context-menu" hidden>
+      <div class="context-item" data-action="ctx-play-next">
+        <svg viewBox="0 0 24 24" class="icon-sm" fill="none" stroke="currentColor" stroke-width="1.8">
+          <polygon points="5 4 15 12 5 20 5 4"></polygon>
+          <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"></line>
+        </svg>
+        <span>Play Next</span>
+      </div>
+      <div class="context-item" data-action="ctx-fav">
+        <svg viewBox="0 0 24 24" class="icon-sm" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        <span>Add / Remove Favorite</span>
+      </div>
+      <div class="context-item" data-action="ctx-copy-title">
+        <svg viewBox="0 0 24 24" class="icon-sm" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span>Copy Track Title</span>
+      </div>
+      <div class="context-divider"></div>
+      <div class="context-item context-danger" data-action="ctx-delete">
+        <svg viewBox="0 0 24 24" class="icon-sm" fill="none" stroke="currentColor" stroke-width="1.8">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+        <span>Remove Track</span>
+      </div>
+    </div>
+
+    <!-- macOS Tooltip Element -->
+    <div class="mac-tooltip" id="mac-tooltip" hidden>Tooltip</div>
+
+    <!-- Toast Notification Overlay -->
+    <div class="toast-container" id="toast-container"></div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
